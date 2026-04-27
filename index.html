@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<!-- saved from url=(0064)file:///C:/Users/femil/Downloads/government_funds_dashboard.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Government Unclaimed Funds Dashboard</title>
+<script src="./Government Unclaimed Funds Dashboard_files/chart.umd.min.js.download"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f3f2f1; color: #252423; font-size: 12px; min-height: 100vh; }
+  .ribbon { background: #fff; border-bottom: 1px solid #e1dfdd; padding: 6px 16px; display: flex; align-items: center; gap: 16px; font-size: 12px; color: #605e5c; }
+  .ribbon-item { display: flex; align-items: center; gap: 4px; cursor: pointer; padding: 4px 6px; border-radius: 2px; }
+  .ribbon-item:hover { background: #f3f2f1; }
+  .ribbon-spacer { flex: 1; }
+  .layout { display: grid; grid-template-columns: 180px 1fr; min-height: calc(100vh - 40px); }
+  .sidebar { background: #fff; border-right: 1px solid #e1dfdd; padding: 16px 0; }
+  .sidebar-title { font-size: 11px; font-weight: 600; color: #605e5c; padding: 0 16px 12px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .tab { padding: 8px 16px; font-size: 12px; color: #323130; cursor: pointer; border-left: 3px solid transparent; }
+  .tab:hover { background: #f3f2f1; }
+  .tab.active { background: #f3f2f1; border-left-color: #118dff; font-weight: 600; color: #118dff; }
+  .dash { padding: 12px 16px; background: #f3f2f1; }
+  .dash-inner { padding-right: 28px; }
+  .header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
+  .header h1 { font-size: 17px; font-weight: 700; color: #252423; letter-spacing: 0.2px; }
+  .header .subtitle { font-size: 12px; color: #605e5c; }
+  .header-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .filter-pill { background: #fff; border: 1px solid #e1dfdd; padding: 4px 10px; font-size: 11px; border-radius: 2px; color: #323130; cursor: pointer; }
+  .filter-pill:hover { border-color: #118dff; }
+  .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 10px; }
+  .kpi-row.four { grid-template-columns: repeat(4, 1fr); }
+  .kpi { background: #fff; padding: 12px 14px; border-radius: 2px; box-shadow: 0 0.3px 0.9px rgba(0,0,0,0.1), 0 1.6px 3.6px rgba(0,0,0,0.08); }
+  .kpi-label { font-size: 11px; font-weight: 600; color: #605e5c; margin-bottom: 6px; }
+  .kpi-value { font-size: 28px; font-weight: 700; color: #252423; line-height: 1.1; letter-spacing: -0.5px; }
+  .kpi-foot { margin-top: 6px; font-size: 10px; color: #605e5c; display: flex; align-items: center; gap: 4px; }
+  .kpi-dot { width: 8px; height: 8px; display: inline-block; }
+  .dot-teal { background: #118dff; }
+  .dot-gray { background: #605e5c; }
+  .dot-red  { background: #e8594c; }
+  .dot-yellow { background: #e6b800; }
+  .dot-green { background: #42a563; }
+  .chart-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-bottom: 10px; }
+  .chart-row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+  .chart-row-half { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .card { background: #fff; border-radius: 2px; padding: 12px 14px; box-shadow: 0 0.3px 0.9px rgba(0,0,0,0.1), 0 1.6px 3.6px rgba(0,0,0,0.08); }
+  .card-title { font-size: 13px; font-weight: 600; color: #252423; margin-bottom: 8px; }
+  .chart-wrap { position: relative; height: 240px; }
+  .chart-wrap-mid { position: relative; height: 220px; }
+  .chart-wrap-time { position: relative; height: 170px; }
+  .mini-legend { display: flex; gap: 10px; margin-bottom: 4px; font-size: 10px; color: #605e5c; }
+  .mini-legend span { display: flex; align-items: center; gap: 4px; }
+  .mini-legend i { width: 9px; height: 9px; display: inline-block; border-radius: 50%; }
+  .filters-panel { position: fixed; right: 0; top: 40px; bottom: 0; width: 28px; background: #fff; border-left: 1px solid #e1dfdd; writing-mode: vertical-rl; text-orientation: mixed; padding: 12px 0; text-align: center; font-size: 11px; font-weight: 600; color: #605e5c; letter-spacing: 1px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 11px; }
+  table.data th { text-align: left; padding: 8px 10px; background: #f3f2f1; font-weight: 600; color: #323130; border-bottom: 2px solid #e1dfdd; font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+  table.data td { padding: 7px 10px; border-bottom: 1px solid #f3f2f1; color: #323130; }
+  table.data tr:hover td { background: #fafafa; }
+  table.data td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .table-scroll { max-height: 420px; overflow-y: auto; }
+  .badge { display: inline-block; padding: 2px 8px; font-size: 10px; font-weight: 600; border-radius: 10px; letter-spacing: 0.2px; }
+  .badge-t1 { background: #deecf9; color: #0078d4; }
+  .badge-t2 { background: #e1dfdd; color: #323130; }
+  .badge-t3 { background: #fde7e9; color: #a4262c; }
+  .badge-t4 { background: #fff4ce; color: #8a6300; }
+  .badge-signed { background: #dff6dd; color: #107c10; }
+  .badge-inprogress { background: #deecf9; color: #0078d4; }
+  .badge-pending { background: #fff4ce; color: #8a6300; }
+  .badge-declined { background: #fde7e9; color: #a4262c; }
+  .funnel { padding: 20px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .funnel-row { display: flex; align-items: center; gap: 12px; }
+  .funnel-bar { height: 36px; color: #fff; font-weight: 600; font-size: 12px; display: flex; align-items: center; padding: 0 14px; border-radius: 2px; white-space: nowrap; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+  .funnel-meta { font-size: 11px; color: #605e5c; min-width: 110px; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .pos { color: #107c10; }
+  .neg { color: #a4262c; }
+  .progress { height: 6px; background: #f3f2f1; border-radius: 3px; overflow: hidden; width: 100%; min-width: 80px; }
+  .progress > div { height: 100%; background: #118dff; }
+</style>
+</head>
+<body>
+
+<div class="ribbon">
+  <span class="ribbon-item">📁 File ⌄</span>
+  <span class="ribbon-item">↦ Export ⌄</span>
+  <span class="ribbon-item">🔗 Share</span>
+  <span class="ribbon-item">💬 Chat in Teams</span>
+  <span class="ribbon-item">💡 Get insights</span>
+  <span class="ribbon-item">🔔 Subscribe to report</span>
+  <span class="ribbon-item">✎ Edit</span>
+  <span class="ribbon-item">···</span>
+  <div class="ribbon-spacer"></div>
+  <span class="ribbon-item">🔖</span>
+  <span class="ribbon-item">⬜</span>
+  <span class="ribbon-item">⟳</span>
+</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-title">Pages &nbsp; «</div>
+    <div class="tab" data-page="exec">Executive Summary</div>
+    <div class="tab active" data-page="pitch">Government Pitch View</div>
+    <div class="tab" data-page="opp">Opportunity Ranking</div>
+    <div class="tab" data-page="year">Funds by Year</div>
+    <div class="tab" data-page="top">Top Records</div>
+    <div class="tab" data-page="pipeline">Sales Pipeline</div>
+    <div class="tab" data-page="contracts">Contracted Claims</div>
+    <div class="tab" data-page="revenue">Revenue Tracking</div>
+  </aside>
+
+  <main class="dash">
+    <div class="dash-inner">
+
+      <!-- PAGE 1: EXEC -->
+      <section class="page" id="page-exec">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Executive Summary</span>
+          <div class="header-right">
+            <span class="filter-pill">State: Texas ⌄</span>
+            <span class="filter-pill">Year: All ⌄</span>
+            <span class="filter-pill">Tier: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="kpi-label">Total Available Funds</div><div class="kpi-value">$48.2M</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>12,847 total records</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Claim Amount</div><div class="kpi-value">$3,752</div><div class="kpi-foot"><span class="kpi-dot dot-gray"></span>Across all entities</div></div>
+          <div class="kpi"><div class="kpi-label">High-Value Records</div><div class="kpi-value">1,284</div><div class="kpi-foot"><span class="kpi-dot dot-red"></span>10% of total ($100K+)</div></div>
+          <div class="kpi"><div class="kpi-label">Oldest Funds</div><div class="kpi-value">2009</div><div class="kpi-foot"><span class="kpi-dot dot-yellow"></span>17-year aging</div></div>
+          <div class="kpi"><div class="kpi-label">Contracts Signed</div><div class="kpi-value">14</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>$8.4M under contract</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="card"><div class="card-title">Total Funds by Opportunity Tier</div><div class="chart-wrap"><canvas id="c-exec-donut" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+          <div class="card"><div class="card-title">Top Cities / Municipalities by Available Funds</div><div class="chart-wrap"><canvas id="c-exec-bars" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card">
+            <div class="card-title">Funds by Year &amp; Pipeline Stage Over Time</div>
+            <div class="mini-legend">
+              <span><i style="background:#118dff"></i>Not Contacted</span>
+              <span><i style="background:#605e5c"></i>In Pipeline</span>
+              <span><i style="background:#e8594c"></i>Contracted</span>
+              <span><i style="background:#e6b800"></i>Recovered</span>
+            </div>
+            <div class="chart-wrap-time"><canvas id="c-exec-timeline" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: PITCH -->
+      <section class="page active" id="page-pitch">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Government Pitch View</span>
+          <div class="header-right">
+            <span class="filter-pill">Entity: All ⌄</span>
+            <span class="filter-pill">County: All ⌄</span>
+            <span class="filter-pill">Tier: Tier 1 &amp; 2 ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Pitch-Ready Entities</div><div class="kpi-value">47</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>$32.1M combined value</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Funds per Entity</div><div class="kpi-value">$683K</div><div class="kpi-foot"><span class="kpi-dot dot-gray"></span>High-value concentration</div></div>
+          <div class="kpi"><div class="kpi-label">Oldest Pending</div><div class="kpi-value">2009</div><div class="kpi-foot"><span class="kpi-dot dot-yellow"></span>Urgent aging records</div></div>
+          <div class="kpi"><div class="kpi-label">Meetings Scheduled</div><div class="kpi-value">12</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>Next 30 days</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="card"><div class="card-title">Funds by Entity Type</div><div class="chart-wrap"><canvas id="c-pitch-donut" width="240" height="240" style="display: block; box-sizing: border-box; height: 240px; width: 240px;"></canvas></div></div>
+          <div class="card"><div class="card-title">Top 10 Municipalities — Pitch Priority</div><div class="chart-wrap"><canvas id="c-pitch-bars" width="480" height="240" style="display: block; box-sizing: border-box; height: 240px; width: 480px;"></canvas></div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card">
+            <div class="card-title">Pitch-Ready Entity List</div>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>City / Municipality</th><th>Entity Type</th><th>Records</th><th>Total Funds</th><th>High-Value</th><th>Priority</th><th>Contact</th></tr></thead>
+                <tbody>
+                  <tr><td>Houston</td><td>City</td><td>2,184</td><td class="num">$8,420,000</td><td class="num">284</td><td><span class="badge badge-t1">Tier 1</span></td><td>Mayor's Office</td></tr>
+                  <tr><td>Dallas</td><td>City</td><td>1,642</td><td class="num">$6,180,000</td><td class="num">198</td><td><span class="badge badge-t1">Tier 1</span></td><td>Finance Dept</td></tr>
+                  <tr><td>San Antonio</td><td>City</td><td>1,298</td><td class="num">$4,950,000</td><td class="num">156</td><td><span class="badge badge-t1">Tier 1</span></td><td>City Manager</td></tr>
+                  <tr><td>Austin</td><td>City</td><td>1,084</td><td class="num">$4,120,000</td><td class="num">142</td><td><span class="badge badge-t1">Tier 1</span></td><td>Treasurer</td></tr>
+                  <tr><td>Fort Worth</td><td>City</td><td>891</td><td class="num">$3,580,000</td><td class="num">118</td><td><span class="badge badge-t1">Tier 1</span></td><td>Finance Dept</td></tr>
+                  <tr><td>Harris County</td><td>County</td><td>742</td><td class="num">$2,840,000</td><td class="num">94</td><td><span class="badge badge-t2">Tier 2</span></td><td>Commissioner</td></tr>
+                  <tr><td>El Paso</td><td>City</td><td>624</td><td class="num">$2,140,000</td><td class="num">72</td><td><span class="badge badge-t2">Tier 2</span></td><td>City Manager</td></tr>
+                  <tr><td>Arlington</td><td>City</td><td>518</td><td class="num">$1,890,000</td><td class="num">64</td><td><span class="badge badge-t2">Tier 2</span></td><td>Mayor's Office</td></tr>
+                  <tr><td>Dallas County</td><td>County</td><td>486</td><td class="num">$1,720,000</td><td class="num">58</td><td><span class="badge badge-t2">Tier 2</span></td><td>Commissioner</td></tr>
+                  <tr><td>Corpus Christi</td><td>City</td><td>412</td><td class="num">$1,320,000</td><td class="num">42</td><td><span class="badge badge-t2">Tier 2</span></td><td>Finance Dept</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: OPPORTUNITY -->
+      <section class="page" id="page-opp">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Opportunity Ranking</span>
+          <div class="header-right">
+            <span class="filter-pill">Min Value: $10K+ ⌄</span>
+            <span class="filter-pill">Tier: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Tier 1 - Immediate Pitch</div><div class="kpi-value">18</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>$22.1M available</div></div>
+          <div class="kpi"><div class="kpi-label">Tier 2 - Strong Opp</div><div class="kpi-value">29</div><div class="kpi-foot"><span class="kpi-dot dot-gray"></span>$14.8M available</div></div>
+          <div class="kpi"><div class="kpi-label">Tier 3 - Follow Up</div><div class="kpi-value">64</div><div class="kpi-foot"><span class="kpi-dot dot-red"></span>$8.3M available</div></div>
+          <div class="kpi"><div class="kpi-label">Tier 4 - Low Priority</div><div class="kpi-value">183</div><div class="kpi-foot"><span class="kpi-dot dot-yellow"></span>$3.0M available</div></div>
+        </div>
+        <div class="chart-row-half">
+          <div class="card"><div class="card-title">Entity Count by Tier</div><div class="chart-wrap-mid"><canvas id="c-opp-count" width="440" height="220" style="display: block; box-sizing: border-box; height: 220px; width: 440px;"></canvas></div></div>
+          <div class="card"><div class="card-title">Total Funds by Tier ($M)</div><div class="chart-wrap-mid"><canvas id="c-opp-funds" width="440" height="220" style="display: block; box-sizing: border-box; height: 220px; width: 440px;"></canvas></div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card">
+            <div class="card-title">Opportunity Ranking — Top 15</div>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>Rank</th><th>City</th><th>Total Funds</th><th>Avg Claim</th><th>Records</th><th>Oldest Yr</th><th>High-Value</th><th>Priority Tier</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>Houston</td><td class="num">$8,420,000</td><td class="num">$3,856</td><td class="num">2,184</td><td>2009</td><td class="num">284</td><td><span class="badge badge-t1">Tier 1</span></td></tr>
+                  <tr><td>2</td><td>Dallas</td><td class="num">$6,180,000</td><td class="num">$3,764</td><td class="num">1,642</td><td>2010</td><td class="num">198</td><td><span class="badge badge-t1">Tier 1</span></td></tr>
+                  <tr><td>3</td><td>San Antonio</td><td class="num">$4,950,000</td><td class="num">$3,814</td><td class="num">1,298</td><td>2011</td><td class="num">156</td><td><span class="badge badge-t1">Tier 1</span></td></tr>
+                  <tr><td>4</td><td>Austin</td><td class="num">$4,120,000</td><td class="num">$3,801</td><td class="num">1,084</td><td>2010</td><td class="num">142</td><td><span class="badge badge-t1">Tier 1</span></td></tr>
+                  <tr><td>5</td><td>Fort Worth</td><td class="num">$3,580,000</td><td class="num">$4,018</td><td class="num">891</td><td>2012</td><td class="num">118</td><td><span class="badge badge-t1">Tier 1</span></td></tr>
+                  <tr><td>6</td><td>Harris County</td><td class="num">$2,840,000</td><td class="num">$3,828</td><td class="num">742</td><td>2011</td><td class="num">94</td><td><span class="badge badge-t2">Tier 2</span></td></tr>
+                  <tr><td>7</td><td>El Paso</td><td class="num">$2,140,000</td><td class="num">$3,430</td><td class="num">624</td><td>2013</td><td class="num">72</td><td><span class="badge badge-t2">Tier 2</span></td></tr>
+                  <tr><td>8</td><td>Arlington</td><td class="num">$1,890,000</td><td class="num">$3,649</td><td class="num">518</td><td>2012</td><td class="num">64</td><td><span class="badge badge-t2">Tier 2</span></td></tr>
+                  <tr><td>9</td><td>Dallas County</td><td class="num">$1,720,000</td><td class="num">$3,539</td><td class="num">486</td><td>2011</td><td class="num">58</td><td><span class="badge badge-t2">Tier 2</span></td></tr>
+                  <tr><td>10</td><td>Corpus Christi</td><td class="num">$1,320,000</td><td class="num">$3,204</td><td class="num">412</td><td>2014</td><td class="num">42</td><td><span class="badge badge-t2">Tier 2</span></td></tr>
+                  <tr><td>11</td><td>Plano</td><td class="num">$984,000</td><td class="num">$2,978</td><td class="num">330</td><td>2013</td><td class="num">28</td><td><span class="badge badge-t3">Tier 3</span></td></tr>
+                  <tr><td>12</td><td>Laredo</td><td class="num">$812,000</td><td class="num">$2,904</td><td class="num">280</td><td>2014</td><td class="num">24</td><td><span class="badge badge-t3">Tier 3</span></td></tr>
+                  <tr><td>13</td><td>Lubbock</td><td class="num">$648,000</td><td class="num">$2,847</td><td class="num">228</td><td>2014</td><td class="num">18</td><td><span class="badge badge-t3">Tier 3</span></td></tr>
+                  <tr><td>14</td><td>Garland</td><td class="num">$524,000</td><td class="num">$2,721</td><td class="num">193</td><td>2015</td><td class="num">14</td><td><span class="badge badge-t3">Tier 3</span></td></tr>
+                  <tr><td>15</td><td>Irving</td><td class="num">$418,000</td><td class="num">$2,589</td><td class="num">162</td><td>2015</td><td class="num">12</td><td><span class="badge badge-t3">Tier 3</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 4: YEAR -->
+      <section class="page" id="page-year">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Funds by Year</span>
+          <div class="header-right">
+            <span class="filter-pill">Range: 2009–2024 ⌄</span>
+            <span class="filter-pill">Tier: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Total Funds (16 Years)</div><div class="kpi-value">$48.2M</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>All aging brackets</div></div>
+          <div class="kpi"><div class="kpi-label">Peak Year</div><div class="kpi-value">2018</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>$5.8M recorded</div></div>
+          <div class="kpi"><div class="kpi-label">Avg per Year</div><div class="kpi-value">$3.0M</div><div class="kpi-foot"><span class="kpi-dot dot-gray"></span>$3.0M rolling avg</div></div>
+          <div class="kpi"><div class="kpi-label">Aging 10+ Years</div><div class="kpi-value">$14.8M</div><div class="kpi-foot"><span class="kpi-dot dot-red"></span>Critical recovery</div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card"><div class="card-title">Total Funds by Year</div><div class="chart-wrap"><canvas id="c-year-bar" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card"><div class="card-title">Record Count by Year (Trend)</div><div class="chart-wrap-mid"><canvas id="c-year-line" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+        </div>
+      </section>
+
+      <!-- PAGE 5: TOP RECORDS -->
+      <section class="page" id="page-top">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Top Records</span>
+          <div class="header-right">
+            <span class="filter-pill">Min Amount: $50K+ ⌄</span>
+            <span class="filter-pill">City: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Records Shown</div><div class="kpi-value">25</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>Top by amount</div></div>
+          <div class="kpi"><div class="kpi-label">Combined Value</div><div class="kpi-value">$12.4M</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>26% of total pool</div></div>
+          <div class="kpi"><div class="kpi-label">Largest Single</div><div class="kpi-value">$1.28M</div><div class="kpi-foot"><span class="kpi-dot dot-yellow"></span>Oakridge Properties LLC</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Top-25</div><div class="kpi-value">$496K</div><div class="kpi-foot"><span class="kpi-dot dot-gray"></span>Very High tier</div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card">
+            <div class="card-title">Supporting Records — Top 25 by Amount</div>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>Entity Name</th><th>City</th><th>Year</th><th>Amount</th><th>Reference No.</th><th>Tier</th></tr></thead>
+                <tbody>
+                  <tr><td>OAKRIDGE PROPERTIES LLC</td><td>Houston</td><td>2011</td><td class="num">$1,284,620</td><td>TX-UNCL-00218471</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>MERIDIAN HOLDINGS INC</td><td>Dallas</td><td>2010</td><td class="num">$982,450</td><td>TX-UNCL-00218529</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>SUMMIT CAPITAL PARTNERS</td><td>Austin</td><td>2012</td><td class="num">$847,320</td><td>TX-UNCL-00219104</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>JAMES R. CALDWELL</td><td>San Antonio</td><td>2009</td><td class="num">$748,900</td><td>TX-UNCL-00217892</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>BLUEGRASS REALTY GROUP</td><td>Fort Worth</td><td>2013</td><td class="num">$692,180</td><td>TX-UNCL-00220341</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>MARGARET T. HENDERSON</td><td>Houston</td><td>2011</td><td class="num">$584,210</td><td>TX-UNCL-00218650</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>WESTFIELD ESTATES TRUST</td><td>Dallas</td><td>2014</td><td class="num">$548,720</td><td>TX-UNCL-00221087</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>PINNACLE VENTURES LP</td><td>Plano</td><td>2012</td><td class="num">$492,400</td><td>TX-UNCL-00219342</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>ROBERT A. WHITFIELD</td><td>El Paso</td><td>2013</td><td class="num">$451,800</td><td>TX-UNCL-00220018</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>CORNERSTONE DEV CO</td><td>Arlington</td><td>2015</td><td class="num">$428,650</td><td>TX-UNCL-00221592</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>HIGHLAND EQUITY LLC</td><td>Austin</td><td>2014</td><td class="num">$394,280</td><td>TX-UNCL-00221204</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>PATRICIA M. DONOVAN</td><td>Houston</td><td>2010</td><td class="num">$368,920</td><td>TX-UNCL-00218044</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>SILVER LAKE ENTERPRISES</td><td>San Antonio</td><td>2016</td><td class="num">$342,180</td><td>TX-UNCL-00222841</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>NORTHPOINT INVESTMENTS</td><td>Dallas</td><td>2013</td><td class="num">$318,450</td><td>TX-UNCL-00220288</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                  <tr><td>THOMAS E. BRENNAN</td><td>Corpus Christi</td><td>2012</td><td class="num">$294,720</td><td>TX-UNCL-00219512</td><td><span class="badge badge-t1">Very High</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: PIPELINE -->
+      <section class="page" id="page-pipeline">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Sales Pipeline</span>
+          <div class="header-right">
+            <span class="filter-pill">Assigned: All ⌄</span>
+            <span class="filter-pill">Stage: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Active Entities in Pipeline</div><div class="kpi-value">94</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>$36.8M at-play value</div></div>
+          <div class="kpi"><div class="kpi-label">Conversion (Contact → Signed)</div><div class="kpi-value">14.9%</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>14 of 94 closed</div></div>
+          <div class="kpi"><div class="kpi-label">In Negotiation</div><div class="kpi-value">11</div><div class="kpi-foot"><span class="kpi-dot dot-yellow"></span>$7.2M pending close</div></div>
+          <div class="kpi"><div class="kpi-label">Declined</div><div class="kpi-value">6</div><div class="kpi-foot"><span class="kpi-dot dot-red"></span>$1.8M lost opportunity</div></div>
+        </div>
+        <div class="chart-row-half">
+          <div class="card">
+            <div class="card-title">Pipeline Funnel — Entity Count</div>
+            <div class="funnel" id="funnel-holder"><div class="funnel-row"><div class="funnel-bar" style="width:360px; background:linear-gradient(90deg,#118dff,#0078d4)">Not Contacted — 189</div><div class="funnel-meta">$11.8M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:295.2px; background:linear-gradient(90deg,#118dff,#0078d4)">Contacted — 94</div><div class="funnel-meta">$36.8M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:244.8px; background:linear-gradient(90deg,#118dff,#0078d4)">Meeting Scheduled — 52</div><div class="funnel-meta">$22.4M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:201.6px; background:linear-gradient(90deg,#118dff,#0078d4)">Presented — 38</div><div class="funnel-meta">$18.9M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:158.4px; background:linear-gradient(90deg,#118dff,#0078d4)">Proposal Sent — 24</div><div class="funnel-meta">$13.2M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:115.2px; background:linear-gradient(90deg,#118dff,#0078d4)">Negotiating — 11</div><div class="funnel-meta">$7.2M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:100.8px; background:linear-gradient(90deg,#42a563,#107c10)">Contract Signed — 14</div><div class="funnel-meta">$8.4M</div></div><div class="funnel-row"><div class="funnel-bar" style="width:64.8px; background:linear-gradient(90deg,#e8594c,#a4262c)">Declined — 6</div><div class="funnel-meta">$1.8M</div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Pipeline Value by Stage ($M)</div>
+            <div class="chart-wrap-mid"><canvas id="c-pipeline-value" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 7: CONTRACTED CLAIMS -->
+      <section class="page" id="page-contracts">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Contracted Claims</span>
+          <div class="header-right">
+            <span class="filter-pill">Contract Status: Signed ⌄</span>
+            <span class="filter-pill">Claim Status: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Signed Contracts</div><div class="kpi-value">14</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>$8.4M contracted</div></div>
+          <div class="kpi"><div class="kpi-label">Claims Submitted</div><div class="kpi-value">284</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>82% of contracted</div></div>
+          <div class="kpi"><div class="kpi-label">Amount Recovered</div><div class="kpi-value">$3.1M</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>37% recovery rate</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Time to Recover</div><div class="kpi-value">48 days</div><div class="kpi-foot"><span class="kpi-dot dot-gray"></span>Contract → Payment</div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card">
+            <div class="card-title">Contract Execution Status by City</div>
+            <div class="table-scroll">
+              <table class="data">
+                <thead><tr><th>City / Municipality</th><th>Contracted $</th><th>Submitted</th><th>Recovered $</th><th>Fees Collected</th><th>Recovery %</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>Houston</td><td class="num">$2,184,000</td><td class="num">62</td><td class="num pos">$982,400</td><td class="num pos">$294,720</td><td><div class="progress"><div style="width:45%"></div></div></td><td><span class="badge badge-inprogress">In Progress</span></td></tr>
+                  <tr><td>Dallas</td><td class="num">$1,620,000</td><td class="num">48</td><td class="num pos">$748,200</td><td class="num pos">$224,460</td><td><div class="progress"><div style="width:46%"></div></div></td><td><span class="badge badge-inprogress">In Progress</span></td></tr>
+                  <tr><td>San Antonio</td><td class="num">$1,180,000</td><td class="num">38</td><td class="num pos">$612,400</td><td class="num pos">$183,720</td><td><div class="progress"><div style="width:52%"></div></div></td><td><span class="badge badge-inprogress">In Progress</span></td></tr>
+                  <tr><td>Austin</td><td class="num">$942,000</td><td class="num">32</td><td class="num pos">$392,800</td><td class="num pos">$117,840</td><td><div class="progress"><div style="width:42%"></div></div></td><td><span class="badge badge-inprogress">In Progress</span></td></tr>
+                  <tr><td>Fort Worth</td><td class="num">$820,000</td><td class="num">28</td><td class="num pos">$184,200</td><td class="num pos">$55,260</td><td><div class="progress"><div style="width:22%"></div></div></td><td><span class="badge badge-pending">Early Stage</span></td></tr>
+                  <tr><td>Harris County</td><td class="num">$648,000</td><td class="num">24</td><td class="num pos">$148,400</td><td class="num pos">$44,520</td><td><div class="progress"><div style="width:23%"></div></div></td><td><span class="badge badge-pending">Early Stage</span></td></tr>
+                  <tr><td>El Paso</td><td class="num">$412,000</td><td class="num">18</td><td class="num pos">$62,800</td><td class="num pos">$18,840</td><td><div class="progress"><div style="width:15%"></div></div></td><td><span class="badge badge-pending">Early Stage</span></td></tr>
+                  <tr><td>Arlington</td><td class="num">$348,000</td><td class="num">14</td><td class="num">$0</td><td class="num">$0</td><td><div class="progress"><div style="width:0%"></div></div></td><td><span class="badge badge-signed">Just Signed</span></td></tr>
+                  <tr><td>Dallas County</td><td class="num">$284,000</td><td class="num">12</td><td class="num">$0</td><td class="num">$0</td><td><div class="progress"><div style="width:0%"></div></div></td><td><span class="badge badge-signed">Just Signed</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 8: REVENUE -->
+      <section class="page" id="page-revenue">
+        <div class="header">
+          <h1>GOVERNMENT UNCLAIMED FUNDS DASHBOARD</h1>
+          <span class="subtitle">Revenue Tracking</span>
+          <div class="header-right">
+            <span class="filter-pill">Period: YTD ⌄</span>
+            <span class="filter-pill">Fee Type: All ⌄</span>
+          </div>
+        </div>
+        <div class="kpi-row four">
+          <div class="kpi"><div class="kpi-label">Total Fees Collected</div><div class="kpi-value">$939K</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>30% of recovered</div></div>
+          <div class="kpi"><div class="kpi-label">Monthly Run Rate</div><div class="kpi-value">$124K</div><div class="kpi-foot"><span class="kpi-dot dot-teal"></span>Last 3-month avg</div></div>
+          <div class="kpi"><div class="kpi-label">Pipeline Fee Value</div><div class="kpi-value">$2.52M</div><div class="kpi-foot"><span class="kpi-dot dot-yellow"></span>If all contracted close</div></div>
+          <div class="kpi"><div class="kpi-label">YoY Growth</div><div class="kpi-value">+184%</div><div class="kpi-foot"><span class="kpi-dot dot-green"></span>vs prior year</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="card"><div class="card-title">Revenue Mix by Source</div><div class="chart-wrap"><canvas id="c-rev-donut" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+          <div class="card"><div class="card-title">Monthly Recovery &amp; Fees ($K)</div><div class="chart-wrap"><canvas id="c-rev-line" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+        </div>
+        <div class="chart-row-2">
+          <div class="card"><div class="card-title">Cumulative Revenue vs Pipeline Potential ($K)</div><div class="chart-wrap-time"><canvas id="c-rev-cum" width="0" height="0" style="display: block; box-sizing: border-box; height: 0px; width: 0px;"></canvas></div></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<div class="filters-panel">FILTERS</div>
+
+<script>
+  Chart.defaults.font.family = "'Segoe UI', sans-serif";
+  Chart.defaults.font.size = 10;
+  Chart.defaults.color = '#605e5c';
+  const COLORS = ['#118dff', '#605e5c', '#e8594c', '#e6b800', '#42a563', '#8764b8'];
+
+  // PAGE 1
+  new Chart(document.getElementById('c-exec-donut'), {
+    type: 'doughnut',
+    data: { labels: ['Tier 1 - Immediate Pitch', 'Tier 2 - Strong', 'Tier 3 - Follow Up', 'Tier 4 - Low Priority'],
+      datasets: [{ data: [22.1, 14.8, 8.3, 3.0], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }] },
+    options: { cutout: '62%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 }, padding: 8 } },
+      tooltip: { callbacks: { label: (ctx) => ctx.label + ': $' + ctx.parsed + 'M' } } } }
+  });
+
+  new Chart(document.getElementById('c-exec-bars'), {
+    type: 'bar',
+    data: { labels: ['Houston','Dallas','San Antonio','Austin','Fort Worth','El Paso','Arlington','Corpus Christi'],
+      datasets: [{ data: [8420000,6180000,4950000,4120000,3580000,2140000,1890000,1320000],
+        backgroundColor: ['#118dff','#118dff','#118dff','#118dff','#605e5c','#605e5c','#605e5c','#605e5c'],
+        borderRadius: 2, barPercentage: 0.78 }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: (ctx) => '$' + (ctx.parsed.x/1e6).toFixed(2) + 'M' } } },
+      scales: { x: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + (v/1e6).toFixed(1) + 'M' } }, y: { grid: { display: false } } } },
+    plugins: [{ id: 'vl', afterDatasetsDraw(chart) {
+      const {ctx} = chart;
+      chart.data.datasets[0].data.forEach((val, i) => {
+        const bar = chart.getDatasetMeta(0).data[i];
+        ctx.font = '600 10px Segoe UI'; ctx.textBaseline = 'middle';
+        const label = '$' + (val/1e6).toFixed(2) + 'M';
+        if (bar.width > 50) { ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(label, bar.x - 6, bar.y); }
+        else { ctx.fillStyle = '#252423'; ctx.textAlign = 'left'; ctx.fillText(label, bar.x + 4, bar.y); }
+      });
+    }}]
+  });
+
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const allMonths = [...months, ...months, ...months, ...months];
+  function gen(base, variance) { return months.map((_, i) => Math.round(base + Math.random() * variance + (i % 3) * (variance * 0.15))); }
+  const nc = gen(1400, 600), ip = gen(900, 500), co = gen(350, 220), re = gen(520, 340);
+  const ncP = [...nc, ...Array(36).fill(null)];
+  const ipP = [...Array(12).fill(null), ...ip, ...Array(24).fill(null)];
+  const coP = [...Array(24).fill(null), ...co, ...Array(12).fill(null)];
+  const reP = [...Array(36).fill(null), ...re];
+
+  new Chart(document.getElementById('c-exec-timeline'), {
+    type: 'bar',
+    data: { labels: allMonths, datasets: [
+      { label: 'Not Contacted', data: ncP, backgroundColor: '#118dff', barPercentage: 0.92, categoryPercentage: 0.95 },
+      { label: 'In Pipeline', data: ipP, backgroundColor: '#605e5c', barPercentage: 0.92, categoryPercentage: 0.95 },
+      { label: 'Contracted', data: coP, backgroundColor: '#e8594c', barPercentage: 0.92, categoryPercentage: 0.95 },
+      { label: 'Recovered', data: reP, backgroundColor: '#e6b800', barPercentage: 0.92, categoryPercentage: 0.95 }
+    ]},
+    options: { plugins: { legend: { display: false } },
+      scales: { x: { stacked: true, grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0 } },
+        y: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + (v/1000).toFixed(0) + 'K' } } } },
+    plugins: [{ id: 'sl', afterDraw(chart) {
+      const {ctx, chartArea: {bottom, left, right}} = chart;
+      ctx.save(); ctx.fillStyle = '#605e5c'; ctx.font = '600 10px Segoe UI'; ctx.textAlign = 'center';
+      const w = (right - left) / 4;
+      ['Not Contacted', 'In Pipeline', 'Contracted', 'Recovered'].forEach((label, i) => {
+        ctx.fillText(label, left + w * (i + 0.5), bottom + 28);
+      });
+      ctx.restore();
+    }}]
+  });
+
+  // Lazy-init for other pages
+  let pitchInit = false, oppInit = false, yearInit = false, pipeInit = false, revInit = false;
+
+  function initPitch() {
+    if (pitchInit) return; pitchInit = true;
+    new Chart(document.getElementById('c-pitch-donut'), {
+      type: 'doughnut',
+      data: { labels: ['City', 'County', 'Municipality', 'Special District'],
+        datasets: [{ data: [28.4, 12.8, 5.2, 1.8], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }] },
+      options: { cutout: '62%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 }, padding: 8 } },
+        tooltip: { callbacks: { label: (ctx) => ctx.label + ': $' + ctx.parsed + 'M' } } } }
+    });
+    new Chart(document.getElementById('c-pitch-bars'), {
+      type: 'bar',
+      data: { labels: ['Houston','Dallas','San Antonio','Austin','Fort Worth','Harris Cnty','El Paso','Arlington','Dallas Cnty','Corpus Christi'],
+        datasets: [{ data: [8.42, 6.18, 4.95, 4.12, 3.58, 2.84, 2.14, 1.89, 1.72, 1.32],
+          backgroundColor: '#118dff', borderRadius: 2, barPercentage: 0.78 }] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } },
+        scales: { x: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + v + 'M' } }, y: { grid: { display: false } } } },
+      plugins: [{ id: 'vl', afterDatasetsDraw(chart) {
+        const {ctx} = chart;
+        chart.data.datasets[0].data.forEach((val, i) => {
+          const bar = chart.getDatasetMeta(0).data[i];
+          ctx.font = '600 10px Segoe UI'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.textAlign = 'right';
+          if (bar.width > 40) ctx.fillText('$' + val.toFixed(2) + 'M', bar.x - 6, bar.y);
+          else { ctx.fillStyle = '#252423'; ctx.textAlign = 'left'; ctx.fillText('$' + val.toFixed(2) + 'M', bar.x + 4, bar.y); }
+        });
+      }}]
+    });
+  }
+
+  function initOpp() {
+    if (oppInit) return; oppInit = true;
+    new Chart(document.getElementById('c-opp-count'), {
+      type: 'bar',
+      data: { labels: ['Tier 1','Tier 2','Tier 3','Tier 4'],
+        datasets: [{ data: [18, 29, 64, 183], backgroundColor: ['#118dff','#605e5c','#e8594c','#e6b800'], borderRadius: 2, barPercentage: 0.6 }] },
+      options: { plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f3f2f1' }, beginAtZero: true } } }
+    });
+    new Chart(document.getElementById('c-opp-funds'), {
+      type: 'bar',
+      data: { labels: ['Tier 1','Tier 2','Tier 3','Tier 4'],
+        datasets: [{ data: [22.1, 14.8, 8.3, 3.0], backgroundColor: ['#118dff','#605e5c','#e8594c','#e6b800'], borderRadius: 2, barPercentage: 0.6 }] },
+      options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y + 'M' } } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + v + 'M' } } } }
+    });
+  }
+
+  function initYear() {
+    if (yearInit) return; yearInit = true;
+    const yrs = ['2009','2010','2011','2012','2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'];
+    const fundsByYr = [2.1,2.8,3.2,3.6,3.4,3.8,4.1,4.4,5.2,5.8,4.9,3.2,2.4,1.9,0.9,0.5];
+    const countsByYr = [620,780,840,920,880,970,1020,1080,1250,1380,1180,780,580,450,220,120];
+    new Chart(document.getElementById('c-year-bar'), {
+      type: 'bar',
+      data: { labels: yrs, datasets: [{ data: fundsByYr,
+        backgroundColor: fundsByYr.map(v => v >= 4 ? '#118dff' : v >= 2 ? '#605e5c' : '#e6b800'),
+        borderRadius: 2, barPercentage: 0.75 }] },
+      options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y + 'M' } } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + v + 'M' } } } }
+    });
+    new Chart(document.getElementById('c-year-line'), {
+      type: 'line',
+      data: { labels: yrs, datasets: [{ data: countsByYr, borderColor: '#118dff', backgroundColor: 'rgba(17,141,255,0.1)',
+        fill: true, tension: 0.35, pointRadius: 3, pointBackgroundColor: '#118dff', borderWidth: 2 }] },
+      options: { plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f3f2f1' }, beginAtZero: true } } }
+    });
+  }
+
+  function initPipe() {
+    if (pipeInit) return; pipeInit = true;
+    const stages = [
+      { name: 'Not Contacted', count: 189, value: '$11.8M', width: 100 },
+      { name: 'Contacted', count: 94, value: '$36.8M', width: 82 },
+      { name: 'Meeting Scheduled', count: 52, value: '$22.4M', width: 68 },
+      { name: 'Presented', count: 38, value: '$18.9M', width: 56 },
+      { name: 'Proposal Sent', count: 24, value: '$13.2M', width: 44 },
+      { name: 'Negotiating', count: 11, value: '$7.2M', width: 32 },
+      { name: 'Contract Signed', count: 14, value: '$8.4M', width: 28 },
+      { name: 'Declined', count: 6, value: '$1.8M', width: 18 }
+    ];
+    const holder = document.getElementById('funnel-holder');
+    stages.forEach(s => {
+      const row = document.createElement('div');
+      row.className = 'funnel-row';
+      const bg = s.name === 'Declined' ? 'linear-gradient(90deg,#e8594c,#a4262c)'
+              : s.name === 'Contract Signed' ? 'linear-gradient(90deg,#42a563,#107c10)'
+              : 'linear-gradient(90deg,#118dff,#0078d4)';
+      row.innerHTML = `<div class="funnel-bar" style="width:${s.width * 3.6}px; background:${bg}">${s.name} — ${s.count}</div><div class="funnel-meta">${s.value}</div>`;
+      holder.appendChild(row);
+    });
+    new Chart(document.getElementById('c-pipeline-value'), {
+      type: 'bar',
+      data: { labels: ['Not Contacted','Contacted','Meeting','Presented','Proposal','Negotiating','Signed','Declined'],
+        datasets: [{ data: [11.8, 36.8, 22.4, 18.9, 13.2, 7.2, 8.4, 1.8],
+          backgroundColor: ['#118dff','#118dff','#118dff','#605e5c','#605e5c','#e6b800','#42a563','#e8594c'],
+          borderRadius: 2, barPercentage: 0.72 }] },
+      options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '$' + ctx.parsed.y + 'M' } } },
+        scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + v + 'M' } } } }
+    });
+  }
+
+  function initRev() {
+    if (revInit) return; revInit = true;
+    new Chart(document.getElementById('c-rev-donut'), {
+      type: 'doughnut',
+      data: { labels: ['Contingency Fees (30%)','Flat Consulting','Success Bonuses','Referral Fees'],
+        datasets: [{ data: [742, 128, 48, 21], backgroundColor: COLORS, borderWidth: 2, borderColor: '#fff' }] },
+      options: { cutout: '62%', plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 }, padding: 8 } },
+        tooltip: { callbacks: { label: ctx => ctx.label + ': $' + ctx.parsed + 'K' } } } }
+    });
+    const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    new Chart(document.getElementById('c-rev-line'), {
+      type: 'line',
+      data: { labels: mo, datasets: [
+        { label: 'Recovered', data: [48,82,124,168,214,284,342,412,468,524,598,642], borderColor: '#42a563', backgroundColor: 'rgba(66,165,99,0.12)', fill: true, tension: 0.35, pointRadius: 3, borderWidth: 2 },
+        { label: 'Fees', data: [14,25,37,50,64,85,103,124,140,157,179,193], borderColor: '#e6b800', backgroundColor: 'rgba(230,184,0,0.12)', fill: true, tension: 0.35, pointRadius: 3, borderWidth: 2 }
+      ]},
+      options: { plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10 } } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + v + 'K' } } } }
+    });
+    new Chart(document.getElementById('c-rev-cum'), {
+      type: 'line',
+      data: { labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], datasets: [
+        { label: 'Cumulative Fees', data: [14,39,76,126,190,275,378,502,642,799,978,939], borderColor: '#118dff', backgroundColor: 'rgba(17,141,255,0.15)', fill: true, tension: 0.3, borderWidth: 2, pointRadius: 3 },
+        { label: 'Pipeline Potential', data: [200,420,680,920,1180,1420,1680,1920,2140,2310,2460,2520], borderColor: '#e8594c', borderDash: [6,4], backgroundColor: 'transparent', fill: false, tension: 0.3, borderWidth: 2, pointRadius: 0 }
+      ]},
+      options: { plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10 } } },
+        scales: { x: { grid: { display: false } }, y: { grid: { color: '#f3f2f1' }, ticks: { callback: v => '$' + v + 'K' } } } }
+    });
+  }
+
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('page-' + t.dataset.page).classList.add('active');
+      if (t.dataset.page === 'pitch') initPitch();
+      if (t.dataset.page === 'opp') initOpp();
+      if (t.dataset.page === 'year') initYear();
+      if (t.dataset.page === 'pipeline') initPipe();
+      if (t.dataset.page === 'revenue') initRev();
+    });
+  });
+</script>
+
+
+</body></html>
